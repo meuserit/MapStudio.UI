@@ -212,6 +212,22 @@ namespace MapStudio.UI
 
         public void RenderScene(RenderFrameArgs frameArgs, Framebuffer outputBuffer)
         {
+            //Some drawables use the active context. While another workspace loads, that is not this one,
+            //and it has no shader yet.
+            var activeContext = GLContext.ActiveContext;
+            _context.SetActive();
+            try
+            {
+                RenderSceneContext(frameArgs, outputBuffer);
+            }
+            finally
+            {
+                GLContext.ActiveContext = activeContext;
+            }
+        }
+
+        private void RenderSceneContext(RenderFrameArgs frameArgs, Framebuffer outputBuffer)
+        {
             _context.Width = this.Width;
             _context.Height = this.Height;
 
