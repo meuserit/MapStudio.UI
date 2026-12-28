@@ -22,7 +22,9 @@ namespace MapStudio.UI
             set
             {
                 saveData = value;
-                DateTime = DateTime.ParseExact(value, "dd/MMM/yyyy-(hh:mm:ss)", CultureInfo.InvariantCulture);
+                //Dates written under another culture (28.Dez..2026) must not keep the project from opening.
+                if (!DateTime.TryParseExact(value, "dd/MMM/yyyy-(hh:mm:ss)", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime))
+                    DateTime = DateTime.Now;
             }
         }
 
@@ -62,7 +64,7 @@ namespace MapStudio.UI
             
         public void Save(string filePath)
         {
-            saveData = DateTime.Now.ToString("dd/MMM/yyyy-(hh:mm:ss)");
+            saveData = DateTime.Now.ToString("dd/MMM/yyyy-(hh:mm:ss)", CultureInfo.InvariantCulture);
 
             string json = JsonConvert.SerializeObject(this, Formatting.Indented);
             File.WriteAllText(filePath, json);
